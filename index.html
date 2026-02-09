@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExSol Markdown - Live Preview</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.0/github-markdown-light.min.css">
+    <style>
+        .markdown-body { padding: 20px; }
+        .markdown-body pre { background: #f6f8fa; padding: 16px; border-radius: 6px; overflow-x: auto; }
+        .markdown-body code { background: #f6f8fa; padding: 2px 6px; border-radius: 4px; }
+        .markdown-body pre code { padding: 0; background: none; }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen">
+    <div class="flex flex-col h-screen">
+        <!-- Header -->
+        <header class="bg-white shadow-sm px-6 py-3 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-slate-800">📝 Markdown Preview</h1>
+            <div class="flex gap-3">
+                <button onclick="copyHtml()" class="text-slate-600 hover:text-slate-800 text-sm font-medium">
+                    📋 Copy HTML
+                </button>
+                <button onclick="downloadHtml()" class="text-slate-600 hover:text-slate-800 text-sm font-medium">
+                    📥 Download HTML
+                </button>
+                <button onclick="downloadMd()" class="text-slate-600 hover:text-slate-800 text-sm font-medium">
+                    📥 Download MD
+                </button>
+            </div>
+        </header>
+
+        <!-- Editor -->
+        <div class="flex-1 flex">
+            <!-- Input -->
+            <div class="w-1/2 bg-slate-900 flex flex-col">
+                <div class="px-4 py-2 bg-slate-800 text-slate-400 text-sm font-medium flex justify-between">
+                    <span>Markdown</span>
+                    <button onclick="loadSample()" class="hover:text-white">Load Sample</button>
+                </div>
+                <textarea id="input" placeholder="Type your Markdown here..."
+                    class="flex-1 bg-slate-900 text-slate-200 p-4 font-mono text-sm resize-none focus:outline-none"
+                    spellcheck="false"></textarea>
+            </div>
+
+            <!-- Preview -->
+            <div class="w-1/2 bg-white flex flex-col overflow-hidden">
+                <div class="px-4 py-2 bg-slate-100 text-slate-600 text-sm font-medium border-b">
+                    Preview
+                </div>
+                <div id="preview" class="flex-1 overflow-auto markdown-body"></div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="bg-white border-t px-6 py-2 text-center text-slate-500 text-sm">
+            Free forever • Works offline • No data stored
+        </footer>
+    </div>
+
+    <script>
+        const input = document.getElementById('input');
+        const preview = document.getElementById('preview');
+
+        // Configure marked
+        marked.setOptions({
+            breaks: true,
+            gfm: true
+        });
+
+        function updatePreview() {
+            preview.innerHTML = marked.parse(input.value);
+        }
+
+        input.addEventListener('input', updatePreview);
+
+        function copyHtml() {
+            navigator.clipboard.writeText(preview.innerHTML);
+            alert('HTML copied!');
+        }
+
+        function downloadHtml() {
+            const html = `<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Document</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.0/github-markdown-light.min.css">
+    <style>
+        body { max-width: 800px; margin: 40px auto; padding: 20px; }
+        .markdown-body pre { background: #f6f8fa; padding: 16px; border-radius: 6px; }
+    </style>
+</head>
+<body class="markdown-body">
+${preview.innerHTML}
+</body>
+</html>`;
+            downloadFile(html, 'document.html', 'text/html');
+        }
+
+        function downloadMd() {
+            downloadFile(input.value, 'document.md', 'text/markdown');
+        }
+
+        function downloadFile(content, filename, type) {
+            const blob = new Blob([content], { type });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+        }
+
+        function loadSample() {
+            input.value = `# Welcome to Markdown Preview
+
+This is a **live** markdown editor with instant preview.
+
+## Features
+
+- ✨ Real-time preview
+- 📋 Copy HTML
+- 📥 Download as HTML or Markdown
+- 🎨 GitHub-style rendering
+
+## Code Example
+
+\`\`\`javascript
+function hello() {
+    console.log("Hello, World!");
+}
+\`\`\`
+
+## Table
+
+| Feature | Status |
+|---------|--------|
+| Preview | ✅ |
+| Export  | ✅ |
+
+## Quote
+
+> The best way to predict the future is to create it.
+
+---
+
+Made with ❤️ by ExSol`;
+            updatePreview();
+        }
+
+        // Load sample on start
+        loadSample();
+    </script>
+</body>
+</html>
